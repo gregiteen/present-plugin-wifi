@@ -37,8 +37,9 @@ export function diagnoseStatus(status) {
   const untested = () => layer("untested", "NO_ACTIVE_PROBE");
   const layers = { radio, association, ip, gateway, dns: untested(), internet: untested(), mesh: untested() };
   const numeric = (value) => Number.isFinite(value) ? value : null;
-  const rssiDbm = numeric(status.rssiDbm);
-  const noiseDbm = numeric(status.noiseDbm);
+  const dbm = (value) => Number.isFinite(value) && value < 0 && value >= -120 ? value : null;
+  const rssiDbm = dbm(status.rssiDbm);
+  const noiseDbm = dbm(status.noiseDbm);
   const findings = [];
   if (radio.state === "blocked") findings.push({ code: "RADIO_OFF", next: "Review radio power and obtain authorization before changing it." });
   else if (association.state === "blocked") findings.push({ code: "NOT_ASSOCIATED", next: "Inspect nearby networks and saved profiles." });

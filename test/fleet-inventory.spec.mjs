@@ -68,3 +68,31 @@ test("fleet never counts expired, future-dated or malformed observations as curr
   assert.deepEqual(report.nodes.map(n=>n.state),["ok","stale","status-error","status-error","status-error"]);
   for (const row of report.nodes.slice(1)) assert.equal(row.status,undefined);
 });
+
+test("W-BUG-01: fleet forwards explicit --timeout to remote probes and preserves profilerStatus", async () => {
+  const seenRemoteCmds = [];
+  const runner = async (cmd, args) => {
+    if (args[1] === "nodes") {
+      return { stdout: JSON.stringify([{ name: "macbook", ip: "100.64.0.6", login: "operator" }]) };
+    }
+    seenRemoteCmds.push(args);
+    return {
+      stdout: JSON.stringify({
+        ok: true,
+        platform: "darwin",
+        power: "on",
+        interface: "en0",
+        connected: true,
+        rssiDbm: null,
+        profilerStatus: "timeout",
+        profilerNote: "macOS Wi-Fi profiler timed out; RF signal, channel, and PHY rate were not observed.",
+        observedAt: new Date().toISOString(),
+      }),
+    };
+  };
+  const report = await runFleet({ timeout: 28000 }, { runner, networkInterfaces: () => ({}) });
+  assert.equal(seenRemoteCmds.length, 1);
+  assert.match(seenRemoteCmds[0][5], /'--timeout' '28000'/);
+  assert.equal(report.okCount, 1);
+  assert.equal(report.nodes[0].status.profilerStatus, "timeout");
+});

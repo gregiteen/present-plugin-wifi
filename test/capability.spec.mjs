@@ -272,3 +272,64 @@ test("radio power requires observed target state on both platforms", async () =>
 test("Linux interface-scoped radio requests fail before changing any radio", async () => {
   await assert.rejects(() => setPower("off", { platform: "linux", interface: "wlan0", runner: async () => assert.fail("unexpected mutation") }), { code: "RADIO_SCOPE_MISMATCH" });
 });
+
+test("W-BUG-01: macOS status reconciles ssidRedacted, rejects 0 dBm, and surfaces profiler timeout", async () => {
+  const resolvedAirport = JSON.stringify({
+    SPAirPortDataType: [{
+      spairport_airport_interfaces: [{
+        _name: "en1",
+        spairport_current_network_information: {
+          _name: "StudioWiFi",
+          spairport_network_channel: "149 (5GHz, 80MHz)",
+          spairport_network_phymode: "802.11ax",
+          spairport_security_mode: "spairport_security_mode_wpa3_personal",
+          spairport_signal_noise: "0 dBm / 0 dBm",
+          spairport_network_rate: 866,
+        },
+        spairport_airport_other_local_wireless_networks: [
+          { _name: "MeshHome", spairport_network_channel: "6 (2GHz, 20MHz)", spairport_network_phymode: "802.11ax", spairport_security_mode: "spairport_security_mode_wpa3_personal", spairport_signal_noise: "-68 dBm / -92 dBm" },
+          { _name: "MeshHome", spairport_network_channel: "149 (5GHz, 80MHz)", spairport_network_phymode: "802.11ax", spairport_security_mode: "spairport_security_mode_wpa3_personal", spairport_signal_noise: "-51 dBm / -92 dBm" },
+          { _name: "<redacted>", spairport_network_channel: "11 (2GHz, 20MHz)", spairport_network_phymode: "802.11n", spairport_security_mode: "spairport_security_mode_wpa2_personal", spairport_signal_noise: "-40 dBm / -90 dBm" },
+        ],
+      }],
+    }],
+  });
+  const runner = async (cmd, args) => {
+    if (cmd === "networksetup" && args[0] === "-listallhardwareports") return { stdout: SAMPLE_HW_PORTS, stderr: "" };
+    if (cmd === "networksetup" && args[0] === "-getairportpower") return { stdout: "Wi-Fi Power (en1): On\n", stderr: "" };
+    if (cmd === "ipconfig") return { stdout: SAMPLE_IPCONFIG_REDACTED, stderr: "" };
+    if (cmd === "system_profiler") return { stdout: resolvedAirport, stderr: "" };
+    throw new Error(`Unexpected command: ${cmd}`);
+  };
+  const status = await getStatus({ platform: "darwin", runner });
+  assert.equal(status.ssid, "StudioWiFi");
+  assert.equal(status.ssidRedacted, false);
+  assert.equal(status.privacyNote, null);
+  assert.equal(status.rssiDbm, null);
+  assert.equal(status.noiseDbm, null);
+  assert.equal(status.profilerStatus, "ok");
+  assert.equal(status.profilerNote, null);
+
+  const scan = await scanNetworks({ platform: "darwin", runner });
+  assert.equal(scan.grouped.length, 2);
+  assert.equal(scan.grouped[0].ssid, "MeshHome");
+  assert.equal(scan.grouped[0].apCount, 2);
+  assert.deepEqual(scan.grouped[0].bands, ["2GHz", "5GHz"]);
+  assert.equal(scan.grouped[0].bestRssiDbm, -51);
+  assert.equal(scan.grouped[1].redacted, true);
+
+  const timeoutStatus = await getStatus({
+    platform: "darwin",
+    runner: async (cmd, args) => {
+      if (cmd === "system_profiler") {
+        const err = new Error("Command timed out");
+        err.code = "ETIMEDOUT";
+        throw err;
+      }
+      return runner(cmd, args);
+    },
+  });
+  assert.equal(timeoutStatus.profilerStatus, "timeout");
+  assert.match(timeoutStatus.profilerNote, /timed out/i);
+  assert.equal(timeoutStatus.ssidRedacted, true);
+});

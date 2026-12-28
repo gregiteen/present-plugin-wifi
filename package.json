@@ -1,6 +1,6 @@
 {
   "name": "tr-plugin-wifi",
-  "version": "0.1.7",
+  "version": "0.1.10",
   "files": [
     "capability/*.mjs",
     "capability/*.py",
@@ -27,7 +27,7 @@
   },
   "peerDependencies": {
     "@gregiteen/ssss-cli": "0.18.0",
-    "total-recall-brain": "3.52.43"
+    "total-recall-brain": "3.52.45"
   },
   "license": "MIT",
   "engines": {

@@ -71,3 +71,10 @@ test("diagnose refuses stale, future, mismatched and invented passive receipts",
     assert.doesNotMatch(output,/"layers":/);
   }
 });
+
+test("W-BUG-01: diagnoseStatus rejects 0 dBm RSSI and noise as null", () => {
+  const result = diagnoseStatus({ power: "on", connected: true, rssiDbm: 0, noiseDbm: 0, transmitRateMbps: 432 });
+  assert.equal(result.rf.rssiDbm, null);
+  assert.equal(result.rf.noiseDbm, null);
+  assert.equal(result.rf.snrDb, null);
+});

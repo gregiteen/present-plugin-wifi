@@ -38,7 +38,7 @@ export function projectHealth(status, now = Date.now()) {
   if (status?.ok !== true) throw new WifiError("HEALTH_UNVERIFIED", "Wi-Fi health evidence could not be verified.");
   const rssi = status.rssiDbm;
   const percent = status.signalPercent;
-  const signal = Number.isFinite(rssi) && rssi >= -120 && rssi <= 0 ?
+  const signal = Number.isFinite(rssi) && rssi >= -120 && rssi < 0 ?
     rssi >= -60 ? "strong" : rssi >= -75 ? "moderate" : "weak" :
     Number.isFinite(percent) && percent >= 0 && percent <= 100 ?
       percent >= 70 ? "strong" : percent >= 40 ? "moderate" : "weak" : "unknown";

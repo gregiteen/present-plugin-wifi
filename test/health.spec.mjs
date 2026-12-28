@@ -25,6 +25,7 @@ test("stale, future and unknown status cannot establish current health", () => {
   assert.equal(projectHealth({...status, connected:null},now).state,"unknown");
   assert.equal(projectHealth({...status, power:"off",connected:false},now).state,"blocked");
   assert.equal(projectHealth({...status, rssiDbm:null,signalPercent:80},now).signal,"strong");
+  assert.equal(projectHealth({...status, rssiDbm:0,signalPercent:null},now).signal,"unknown");
 });
 test("remote health response is reprojected and rejects invented reachability", () => {
   const report = projectHealth(status, now);

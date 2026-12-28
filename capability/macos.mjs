@@ -8,6 +8,53 @@ import {
 
 const REDACTED_MARKER = "<redacted>";
 
+function normalizeDbm(value) {
+  return Number.isFinite(value) && value < 0 && value >= -120 ? value : null;
+}
+
+export function groupScanNetworks(networks) {
+  const byKey = new Map();
+  for (const net of Array.isArray(networks) ? networks : []) {
+    const label = net?.ssid || (net?.redacted ? "<redacted>" : "<unknown>");
+    const key = net?.ssid ? "ssid:" + net.ssid : "redacted:" + (net?.channel ?? "?") + ":" + (net?.security ?? "");
+    let group = byKey.get(key);
+    if (!group) {
+      group = {
+        ssid: net?.ssid || null,
+        label,
+        redacted: Boolean(net?.redacted),
+        bands: [],
+        channels: [],
+        bestRssiDbm: null,
+        bestSignalPercent: null,
+        security: net?.security || null,
+        phyModes: [],
+        apCount: 0,
+      };
+      byKey.set(key, group);
+    }
+    group.apCount += 1;
+    if (net?.band && !group.bands.includes(net.band)) group.bands.push(net.band);
+    if (Number.isFinite(net?.channel) && !group.channels.includes(net.channel)) group.channels.push(net.channel);
+    if (net?.phyMode && !group.phyModes.includes(net.phyMode)) group.phyModes.push(net.phyMode);
+    if (Number.isFinite(net?.rssiDbm) && (group.bestRssiDbm === null || net.rssiDbm > group.bestRssiDbm)) {
+      group.bestRssiDbm = net.rssiDbm;
+    }
+    if (Number.isFinite(net?.signalPercent) && (group.bestSignalPercent === null || net.signalPercent > group.bestSignalPercent)) {
+      group.bestSignalPercent = net.signalPercent;
+    }
+    if (!group.security && net?.security) group.security = net.security;
+  }
+  return [...byKey.values()].sort((a, b) => {
+    if (a.redacted !== b.redacted) return a.redacted ? 1 : -1;
+    if (a.bestRssiDbm !== null && b.bestRssiDbm !== null) return b.bestRssiDbm - a.bestRssiDbm;
+    if (a.bestRssiDbm !== null) return -1;
+    if (b.bestRssiDbm !== null) return 1;
+    if (a.bestSignalPercent !== null && b.bestSignalPercent !== null) return b.bestSignalPercent - a.bestSignalPercent;
+    return a.label.localeCompare(b.label);
+  });
+}
+
 export function parseMacHardwarePorts(output) {
   const ports = [];
   const blocks = String(output || "").split(/\n\s*\n/);
@@ -133,8 +180,8 @@ export function parseMacAirPortData(jsonText, ifaceName) {
       width: channelInfo.width,
       phyMode: cur.spairport_network_phymode || null,
       security: normalizeSecurityMode(cur.spairport_security_mode),
-      rssiDbm: signalNoise ? Number(signalNoise[1]) : null,
-      noiseDbm: signalNoise ? Number(signalNoise[2]) : null,
+      rssiDbm: signalNoise ? normalizeDbm(Number(signalNoise[1])) : null,
+      noiseDbm: signalNoise ? normalizeDbm(Number(signalNoise[2])) : null,
       transmitRateMbps: cur.spairport_network_rate ? Number(cur.spairport_network_rate) : null,
     };
   }
@@ -156,7 +203,7 @@ export function parseMacAirPortData(jsonText, ifaceName) {
       width: channelInfo.width,
       phyMode: net.spairport_network_phymode || null,
       security: normalizeSecurityMode(net.spairport_security_mode),
-      rssiDbm: signalNoise ? Number(signalNoise[1]) : null,
+      rssiDbm: signalNoise ? normalizeDbm(Number(signalNoise[1])) : null,
     };
   });
 
@@ -224,21 +271,26 @@ export async function getMacStatus(options = {}) {
   }
 
   let profilerCurrent = null;
+  let profilerStatus = options.includeProfiler === false ? "skipped" : "unavailable";
+  let profilerNote = null;
   if (options.includeProfiler !== false) {
     try {
       const profRes = await runner("system_profiler", ["SPAirPortDataType", "-json"], {
         timeoutMs: options.timeoutMs ?? 15000,
       });
       profilerCurrent = parseMacAirPortData(profRes.stdout, port.device).current;
-    } catch {
-      // Profiler is optional enrichment; ipconfig + networksetup remain authoritative.
+      profilerStatus = "ok";
+    } catch (err) {
+      const isTimeout = err?.killed === true || err?.code === "ETIMEDOUT" || /timed?s*out/i.test(String(err?.message || ""));
+      profilerStatus = isTimeout ? "timeout" : "unavailable";
+      profilerNote = isTimeout
+        ? "macOS Wi-Fi profiler timed out; RF signal, channel, and PHY rate were not observed."
+        : "macOS Wi-Fi profiler was unavailable; RF signal, channel, and PHY rate were not observed.";
     }
   }
 
   const ssid = summary.ssid ?? profilerCurrent?.ssid ?? null;
-  const ssidRedacted = Boolean(
-    summary.ssidRedacted || (!ssid && profilerCurrent?.ssidRedacted)
-  );
+  const ssidRedacted = Boolean(!ssid && (summary.ssidRedacted || profilerCurrent?.ssidRedacted));
 
   return {
     ok: true,
@@ -266,6 +318,8 @@ export async function getMacStatus(options = {}) {
     privacyNote: ssidRedacted
       ? "macOS Location Services redacted SSID/BSSID for this terminal; link state and IP remain live."
       : null,
+    profilerStatus,
+    profilerNote,
     observedAt,
   };
 }
@@ -291,6 +345,7 @@ export async function scanMacNetworks(options = {}) {
     count: nearby.length,
     redactedCount,
     networks: nearby,
+    grouped: groupScanNetworks(nearby),
     privacyNote:
       redactedCount > 0
         ? "macOS Location Services redacted nearby SSID names; channels, bands, PHY modes, and security modes remain live."

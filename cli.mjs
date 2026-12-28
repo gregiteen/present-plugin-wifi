@@ -237,6 +237,9 @@ async function runOnMeshNode(nodeName, subcommand, flags, options = {}) {
   if (flags.secretKey) {
     remoteArgs.push("--secret-key", flags.secretKey);
   }
+  if (Number.isFinite(flags.timeout)) {
+    remoteArgs.push("--timeout", String(flags.timeout));
+  }
 
   try {
     const res = await runner(
@@ -429,8 +432,11 @@ function formatText(subcommand, data) {
     for (const item of data.nodes) {
       if (item.ok) {
         const s = item.status;
+        const rf = Number.isFinite(s.rssiDbm) && s.rssiDbm < 0 && s.rssiDbm >= -120 ? ` · ${s.rssiDbm} dBm` : Number.isFinite(s.signalPercent) ? ` · ${s.signalPercent}%` : "";
+        const ch = s.channel ? ` · ch ${s.channel}${s.band ? ` (${s.band})` : ""}` : "";
+        const prof = s.profilerStatus && !["ok", "skipped"].includes(s.profilerStatus) ? ` · profiler:${s.profilerStatus}` : "";
         lines.push(
-          `  - ${item.node} (${item.ip}): ${s.connected === true ? "connected" : s.connected === false ? "disconnected" : "unknown"} · ${s.interface} · ${s.ipv4 || "—"}`
+          `  - ${item.node} (${item.ip}): ${s.connected === true ? "connected" : s.connected === false ? "disconnected" : "unknown"} · ${s.interface} · ${s.ipv4 || "—"}${rf}${ch}${prof}`
         );
       } else {
         lines.push(`  - ${item.node} (${item.ip}): ${item.state} — ${item.reason}`);
