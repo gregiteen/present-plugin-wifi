@@ -189,8 +189,8 @@ importers:
         specifier: 0.18.0
         version: 0.18.0
       total-recall-brain:
-        specifier: 3.52.45
-        version: 3.52.45(6d1dce0f160f014e63848870e903bde3)
+        specifier: 3.52.46
+        version: 3.52.46(6d1dce0f160f014e63848870e903bde3)
 
 packages:
 
@@ -1889,8 +1889,8 @@ packages:
     resolution: {integrity: sha512-o5sSPKEkg/DIQNmH43V0/uerLrpzVedkUh8tGNvaeXpfpuwjKenlSox/2O/BTlZUtEe+JG7s5YhEz608PlAHRA==}
     engines: {node: '>=0.6'}
 
-  total-recall-brain@3.52.45:
-    resolution: {integrity: sha512-c5+rsrUd2eZlMEXtQ1g04T46rKUdCiAwxVid91Zcb2FY8qB9NUTFrtPST8KNwy+nddQPPLJWRZLnDltYWp1aog==}
+  total-recall-brain@3.52.46:
+    resolution: {integrity: sha512-YgrZoaatzSRRtviBAsm91cDXhoZ/t3YKanQg/n1CpnyOMDG68Wm0kVFrv/b+t2V/M84t8qdef2UhGlZCQkxtTA==}
     hasBin: true
 
   tr-plugin-skill-manager@1.2.16:
@@ -3936,7 +3936,7 @@ snapshots:
 
   toidentifier@1.0.1: {}
 
-  total-recall-brain@3.52.45(6d1dce0f160f014e63848870e903bde3):
+  total-recall-brain@3.52.46(6d1dce0f160f014e63848870e903bde3):
     dependencies:
       '@gregiteen/ssss-cli': 0.18.0
       '@simplewebauthn/server': 13.3.3

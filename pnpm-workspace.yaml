@@ -5,4 +5,4 @@ allowBuilds:
   "bcrypt": true
   "better-sqlite3": true
 minimumReleaseAgeExclude:
-  - total-recall-brain@3.52.42 || 3.52.43 || 3.52.45
+  - total-recall-brain@3.52.42 || 3.52.43 || 3.52.45 || 3.52.46
