@@ -1,6 +1,6 @@
 # tr-plugin-wifi
 
-Total Recall plugin for inspecting and managing OS-level Wi-Fi interfaces, scans, saved profiles, and connections on macOS and Linux hosts, locally and across reachable mesh nodes.
+Present plugin for inspecting and managing OS-level Wi-Fi interfaces, scans, saved profiles, and connections on macOS and Linux hosts, locally and across reachable mesh nodes.
 
 ## CLI Usage
 
@@ -17,7 +17,7 @@ total-recall wifi forget --ssid "OldGuest" --json
 
 ## Standalone Capability Usage
 
-`capability/index.mjs` runs with Total Recall absent:
+`capability/index.mjs` runs with Present absent:
 
 ```js
 import { getStatus, scanNetworks, listPreferred } from "./capability/index.mjs";

@@ -1,6 +1,6 @@
 ---
 name: wifi
-description: Inspect and manage OS-level Wi-Fi interfaces, scans, saved profiles, and connections locally and across mesh nodes through Total Recall.
+description: Inspect and manage OS-level Wi-Fi interfaces, scans, saved profiles, and connections locally and across mesh nodes through Present.
 ---
 
 # Wi-Fi Plugin
