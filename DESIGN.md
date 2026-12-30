@@ -1,6 +1,16 @@
 ---
 name: Wi-Fi
 description: OS-level Wi-Fi link telemetry, nearby network scans, saved profiles, and mesh fleet radio status from live host readings.
+colors:
+  primary: "#0f766e"
+  accent: "#14b8a6"
+  ok: "#047857"
+  warn: "#b45309"
+  danger: "#b91c1c"
+  text: "#111113"
+  muted: "#475569"
+  line: "#e2e8f0"
+  surface: "#ffffff"
 tokens:
   color-primary: "#0f766e"
   color-accent: "#14b8a6"

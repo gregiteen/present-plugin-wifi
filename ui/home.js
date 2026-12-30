@@ -424,8 +424,12 @@ function asObject(value) {
 }
 
 class WifiHome extends HTMLElement {
+  set host(v){ this._host=v; const t=v?.surface?.theme?.(); if(t) this.setAttribute("data-theme", t==="dark"?"dark":"light"); v?.surface?.onThemeChange?.(n=>this.setAttribute("data-theme", n==="dark"?"dark":"light")); }
+  get host(){ return this._host; }
   constructor() {
     super();
+    this._host = null;
+    this._unsubTheme = null;
     this.host = null;
     this.reading = null;
     this.lastError = null;
@@ -439,7 +443,9 @@ class WifiHome extends HTMLElement {
   }
 
   connectedCallback() {
+    if (!this.hasAttribute("data-theme")) { const t = this._host?.surface?.theme?.(); this.setAttribute("data-theme", t === "dark" ? "dark" : "light"); }
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+    this.style.overscrollBehavior = "contain";
     if (this.connected) return;
     this.connected = true;
     this.render();
@@ -448,6 +454,8 @@ class WifiHome extends HTMLElement {
   }
 
   disconnectedCallback() {
+    try { this._unsubTheme?.(); } catch {}
+    this._unsubTheme = null;
     this.connected = false;
     this.clearJoin();
     this.confirmPowerOff = null;
@@ -893,7 +901,7 @@ class WifiHome extends HTMLElement {
   render() {
     this.shadowRoot.innerHTML = `
       <style>
-        :host {
+        :host { overscroll-behavior: contain; --ph-ref: var(--ph-bg, inherit);
           display: block;
           width: 100%;
           --w-primary: var(--color-primary, #0f766e);
