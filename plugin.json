@@ -133,6 +133,20 @@
             "label": "JSON output",
             "type": "boolean"
           }
+        ],
+        "when_to_use": "Inspect Wi-Fi radio power, link state, IPv4/gateway, security mode, channel, and privacy redaction status.",
+        "returns": {
+          "ok": "boolean",
+          "status": "wifi readiness and capability state",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": false,
+        "examples": [
+          "present wifi status --json"
+        ],
+        "next_commands": [
+          "present wifi diagnose --json",
+          "present wifi recovery --json"
         ]
       },
       {
@@ -159,6 +173,19 @@
             "label": "JSON output",
             "type": "boolean"
           }
+        ],
+        "when_to_use": "Assess radio, association, address and gateway evidence without active probes; return typed findings.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for wifi diagnose",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": false,
+        "examples": [
+          "present wifi diagnose --json"
+        ],
+        "next_commands": [
+          "present wifi status --json"
         ]
       },
       {
@@ -167,9 +194,37 @@
         "effect": "read",
         "output": "json",
         "args": [
-          { "name": "interface", "flag": "--interface", "label": "Wi-Fi interface name", "type": "string" },
-          { "name": "node", "flag": "--node", "label": "Mesh node name", "type": "string" },
-          { "name": "json", "flag": "--json", "label": "JSON output", "type": "boolean" }
+          {
+            "name": "interface",
+            "flag": "--interface",
+            "label": "Wi-Fi interface name",
+            "type": "string"
+          },
+          {
+            "name": "node",
+            "flag": "--node",
+            "label": "Mesh node name",
+            "type": "string"
+          },
+          {
+            "name": "json",
+            "flag": "--json",
+            "label": "JSON output",
+            "type": "boolean"
+          }
+        ],
+        "when_to_use": "Read-only assessment of native checkpoint prerequisites; never authorizes disruptive remote changes.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for wifi recovery",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": false,
+        "examples": [
+          "present wifi recovery --json"
+        ],
+        "next_commands": [
+          "present wifi status --json"
         ]
       },
       {
@@ -178,9 +233,37 @@
         "effect": "read",
         "output": "json",
         "args": [
-          { "name": "node", "flag": "--node", "label": "Mesh node", "type": "string" },
-          { "name": "interface", "flag": "--interface", "label": "Wi-Fi interface", "type": "string" },
-          { "name": "json", "flag": "--json", "label": "JSON output", "type": "boolean" }
+          {
+            "name": "node",
+            "flag": "--node",
+            "label": "Mesh node",
+            "type": "string"
+          },
+          {
+            "name": "interface",
+            "flag": "--interface",
+            "label": "Wi-Fi interface",
+            "type": "string"
+          },
+          {
+            "name": "json",
+            "flag": "--json",
+            "label": "JSON output",
+            "type": "boolean"
+          }
+        ],
+        "when_to_use": "Read privacy-minimized passive Wi-Fi health for authorized consumers; no presence inference or reachability claim.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for wifi health",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": false,
+        "examples": [
+          "present wifi health --json"
+        ],
+        "next_commands": [
+          "present wifi status --json"
         ]
       },
       {
@@ -188,7 +271,27 @@
         "description": "Inspect target-local native association helper readiness without reading credentials",
         "effect": "read",
         "output": "json",
-        "args": [{ "name": "json", "flag": "--json", "label": "JSON output", "type": "boolean" }]
+        "args": [
+          {
+            "name": "json",
+            "flag": "--json",
+            "label": "JSON output",
+            "type": "boolean"
+          }
+        ],
+        "when_to_use": "Inspect target-local native association helper readiness without reading credentials.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for wifi helper-status",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": false,
+        "examples": [
+          "present wifi helper-status --json"
+        ],
+        "next_commands": [
+          "present wifi status --json"
+        ]
       },
       {
         "name": "helper-build",
@@ -196,7 +299,27 @@
         "effect": "write",
         "output": "json",
         "timeout_ms": 150000,
-        "args": [{ "name": "json", "flag": "--json", "label": "JSON output", "type": "boolean" }]
+        "args": [
+          {
+            "name": "json",
+            "flag": "--json",
+            "label": "JSON output",
+            "type": "boolean"
+          }
+        ],
+        "when_to_use": "Explicitly compile and verify the native macOS association helper locally; no radio mutation.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for wifi helper-build",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": true,
+        "examples": [
+          "present wifi helper-build --json"
+        ],
+        "next_commands": [
+          "present wifi status --json"
+        ]
       },
       {
         "name": "evidence-status",
@@ -204,7 +327,25 @@
         "effect": "read",
         "output": "json",
         "args": [
-          { "name": "json", "flag": "--json", "label": "JSON output", "type": "boolean" }
+          {
+            "name": "json",
+            "flag": "--json",
+            "label": "JSON output",
+            "type": "boolean"
+          }
+        ],
+        "when_to_use": "Inspect local signed observation policy and host compatibility without accessing keys or writing events.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for wifi evidence-status",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": false,
+        "examples": [
+          "present wifi evidence-status --json"
+        ],
+        "next_commands": [
+          "present wifi status --json"
         ]
       },
       {
@@ -213,8 +354,31 @@
         "effect": "write",
         "output": "json",
         "args": [
-          { "name": "interface", "flag": "--interface", "label": "Wi-Fi interface name", "type": "string" },
-          { "name": "json", "flag": "--json", "label": "JSON output", "type": "boolean" }
+          {
+            "name": "interface",
+            "flag": "--interface",
+            "label": "Wi-Fi interface name",
+            "type": "string"
+          },
+          {
+            "name": "json",
+            "flag": "--json",
+            "label": "JSON output",
+            "type": "boolean"
+          }
+        ],
+        "when_to_use": "Explicitly persist a privacy-minimized local Wi-Fi observation via strict SSSS event signing.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for wifi observe",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": true,
+        "examples": [
+          "present wifi observe --json"
+        ],
+        "next_commands": [
+          "present wifi status --json"
         ]
       },
       {
@@ -242,6 +406,19 @@
             "label": "JSON output",
             "type": "boolean"
           }
+        ],
+        "when_to_use": "Scan nearby wireless networks with channel, band, PHY mode, and security mode.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for wifi scan",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": false,
+        "examples": [
+          "present wifi scan --json"
+        ],
+        "next_commands": [
+          "present wifi status --json"
         ]
       },
       {
@@ -268,6 +445,19 @@
             "label": "JSON output",
             "type": "boolean"
           }
+        ],
+        "when_to_use": "List saved preferred Wi-Fi profiles on the target interface.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for wifi preferred",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": false,
+        "examples": [
+          "present wifi preferred --json"
+        ],
+        "next_commands": [
+          "present wifi status --json"
         ]
       },
       {
@@ -289,6 +479,19 @@
             "label": "JSON output",
             "type": "boolean"
           }
+        ],
+        "when_to_use": "Inspect Wi-Fi link status across all known mesh nodes.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for wifi fleet",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": false,
+        "examples": [
+          "present wifi fleet --json"
+        ],
+        "next_commands": [
+          "present wifi status --json"
         ]
       },
       {
@@ -332,6 +535,19 @@
             "label": "JSON output",
             "type": "boolean"
           }
+        ],
+        "when_to_use": "Turn the Wi-Fi radio on or off.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for wifi power",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": true,
+        "examples": [
+          "present wifi power --state <state> --json"
+        ],
+        "next_commands": [
+          "present wifi status --json"
         ]
       },
       {
@@ -384,6 +600,19 @@
             "label": "JSON output",
             "type": "boolean"
           }
+        ],
+        "when_to_use": "Connect to a Wi-Fi network using a secret from Auth or stdin.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for wifi connect",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": true,
+        "examples": [
+          "present wifi connect --ssid <ssid> --json"
+        ],
+        "next_commands": [
+          "present wifi status --json"
         ]
       },
       {
@@ -423,6 +652,19 @@
             "label": "JSON output",
             "type": "boolean"
           }
+        ],
+        "when_to_use": "Remove a saved preferred Wi-Fi profile from the interface.",
+        "returns": {
+          "ok": "boolean",
+          "result": "json payload for wifi forget",
+          "meta": "owner, effect, duration_ms, warnings, and next_commands"
+        },
+        "mutates_ssss": true,
+        "examples": [
+          "present wifi forget --ssid <ssid> --json"
+        ],
+        "next_commands": [
+          "present wifi status --json"
         ]
       }
     ]
@@ -444,7 +686,12 @@
         "tag": "tr-wifi-remote-health",
         "module": "ui/remote-health.js",
         "description": "Read-only passive Wi-Fi health for the authorized Remote scope",
-        "props": { "host": { "type": "object", "required": true } }
+        "props": {
+          "host": {
+            "type": "object",
+            "required": true
+          }
+        }
       }
     ]
   }
